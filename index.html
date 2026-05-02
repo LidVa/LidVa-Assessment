@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LidVa-Shaped · Autodiagnòstic de Lideratge en Valors en Salut i Social</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a1a;min-height:100vh}
+.wrap{max-width:740px;margin:0 auto;padding:2rem 1.25rem 5rem}
+.logo-bar{display:flex;align-items:center;gap:12px;margin-bottom:2rem;padding-bottom:1.25rem;border-bottom:1px solid #e0e0db}
+.lv-badge{width:38px;height:38px;background:#1D9E75;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;flex-shrink:0}
+.logo-bar-title{font-size:14px;font-weight:600;color:#1a1a1a}
+.logo-bar-sub{font-size:12px;color:#777;margin-top:1px}
+.color-bar{display:flex;height:4px;border-radius:2px;overflow:hidden;margin-bottom:2.5rem}
+.cb1{flex:1;background:#1D9E75}.cb2{flex:1;background:#378ADD}.cb3{flex:1;background:#BA7517}.cb4{flex:1;background:#D4537E}
+.screen{display:none}.screen.active{display:block}
+.hero-tag{display:inline-block;font-size:11px;font-weight:600;color:#0F6E56;background:#E1F5EE;padding:4px 10px;border-radius:20px;margin-bottom:1rem;letter-spacing:.05em;text-transform:uppercase}
+h1{font-size:24px;font-weight:600;color:#1a1a1a;margin-bottom:.875rem;line-height:1.3}
+.sub{font-size:15px;color:#555;line-height:1.75;margin-bottom:1.5rem}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem}
+.info-card{background:#fff;border-radius:10px;padding:.875rem 1rem;border:1px solid #e8e8e4}
+.info-card .n{font-size:26px;font-weight:600;color:#1D9E75}
+.info-card .l{font-size:12px;color:#888;margin-top:2px}
+.field-lbl{display:block;font-size:12px;color:#666;margin-bottom:4px;margin-top:14px;font-weight:500}
+input[type=text]{width:100%;border:1px solid #ddd;border-radius:8px;padding:10px 13px;font-size:14px;color:#1a1a1a;background:#fff;outline:none;font-family:inherit}
+input[type=text]:focus{border-color:#1D9E75}
+.btn-primary{width:100%;background:#1D9E75;color:#fff;border:none;border-radius:9px;padding:14px 20px;font-size:15px;font-weight:600;cursor:pointer;margin-top:1rem;font-family:inherit}
+.btn-primary:hover{background:#0F6E56}
+.btn-primary:disabled{background:#aaa;cursor:not-allowed}
+.btn-sec{width:100%;background:#fff;border:1px solid #ddd;border-radius:9px;padding:12px 20px;font-size:14px;color:#333;cursor:pointer;font-family:inherit}
+.btn-sec:hover{background:#f5f5f3}
+.chapter{border-left:3px solid #1D9E75;padding-left:1.375rem;margin:1.5rem 0 2rem}
+.chapter p{font-size:14.5px;color:#444;line-height:1.75;margin-bottom:.875rem}
+.chapter .quote{font-size:13.5px;color:#666;font-style:italic;border-left:2px solid #ddd;padding-left:.875rem;margin:1.25rem 0;line-height:1.65}
+.section-title{font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.07em;margin:2rem 0 1rem}
+.comp-block{background:#fff;border-radius:10px;padding:1.125rem 1.25rem;margin-bottom:1rem;border:1px solid #e8e8e4}
+.comp-block.done{border-color:#1D9E75}
+.comp-act{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.375rem;font-weight:500}
+.comp-block h3{font-size:14.5px;font-weight:600;color:#1a1a1a;margin-bottom:1rem}
+.levels{display:flex;flex-direction:column;gap:6px}
+.level-opt{display:flex;gap:10px;padding:.75rem 1rem;border-radius:8px;cursor:pointer;border:1px solid #e8e8e4;background:#fafaf8;align-items:flex-start;transition:border-color .15s}
+.level-opt:hover{border-color:#1D9E75}
+.level-opt.selected{border-color:#1D9E75;background:#E1F5EE}
+.level-opt .ln{display:none}
+.level-opt .lt{font-size:13px;color:#333;line-height:1.55}
+.prog-wrap{margin-bottom:1.5rem}
+.prog-label{font-size:12px;color:#888;margin-bottom:.375rem}
+.prog-bg{background:#e8e8e4;border-radius:2px;height:4px;overflow:hidden}
+.prog-fill{height:4px;background:#1D9E75;border-radius:2px;transition:width .3s}
+.nav-row{display:flex;gap:10px;margin-top:2rem}
+.nav-row .btn-primary,.nav-row .btn-sec{margin-top:0}
+.results-header{text-align:center;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #e0e0db}
+.results-header h1{font-size:22px}
+.results-header .sub{font-size:13px;margin-bottom:0}
+.radar-wrap{position:relative;width:100%;height:340px;margin:1.5rem 0}
+.score-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:1.5rem 0}
+.score-card{background:#fff;border-radius:10px;padding:.875rem 1rem;border:1px solid #e8e8e4}
+.score-card .sc-label{font-size:12px;color:#888;margin-bottom:4px;font-weight:500}
+.score-card .sc-val{font-size:24px;font-weight:600}
+.score-card .sc-bar-bg{height:4px;background:#e8e8e4;border-radius:2px;margin-top:8px}
+.score-card .sc-bar{height:4px;border-radius:2px}
+.ai-box{background:#fff;border-radius:12px;padding:1.5rem;margin-top:1.5rem;border:1px solid #e8e8e4}
+.ai-box-title{font-size:14px;font-weight:600;margin-bottom:1rem;color:#1a1a1a}
+.ai-content{font-size:14px;color:#333;line-height:1.8;white-space:pre-wrap}
+.ai-loading{font-size:13px;color:#888;font-style:italic}
+.dot-anim::after{content:'...';animation:dots 1.2s steps(4,end) infinite}
+@keyframes dots{0%,100%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="logo-bar">
+  <div class="lv-badge">LV</div>
+  <div>
+    <div class="logo-bar-title">LidVa-Shaped</div>
+    <div class="logo-bar-sub">Càtedra Lideratge en Valors · UManresa · UVic-UCC</div>
+  </div>
+</div>
+<div class="color-bar"><div class="cb1"></div><div class="cb2"></div><div class="cb3"></div><div class="cb4"></div></div>
+
+<!-- PANTALLA 0: BENVINGUDA -->
+<div id="s0" class="screen active">
+  <div class="hero-tag">Eina d'autodiagnòstic</div>
+  <h1>Lideratge en Valors a les Organitzacions de Salut i Social</h1>
+  <p class="sub">El lideratge no s'improvisa. S'aprèn, es practica i es desenvolupa a partir d'un propòsit clar i uns valors coherents. Aquesta eina et proposa una mirada honesta al teu lideratge actual — 15 competències, 5 dimensions, 5 nivells cadascuna — i et retorna un perfil personalitzat com a punt de partida per al teu creixement.</p>
+  <div class="info-grid">
+    <div class="info-card"><div class="n">15</div><div class="l">Competències de lideratge</div></div>
+    <div class="info-card"><div class="n">5</div><div class="l">Nivells per competència</div></div>
+    <div class="info-card"><div class="n">5</div><div class="l">Dimensions del model</div></div>
+    <div class="info-card"><div class="n">~15'</div><div class="l">Temps estimat</div></div>
+  </div>
+  <p class="sub" style="font-size:13px;color:#999">Cap dada es guarda externament. L'informe es genera en el teu dispositiu i només el veus tu.</p>
+  <label class="field-lbl">El teu nom</label>
+  <input type="text" id="inp-nom" placeholder="Ej. Maria García">
+  <label class="field-lbl">Rol professional</label>
+  <input type="text" id="inp-rol" placeholder="Ej. Cap de Servei / Directora d'Infermeria">
+  <label class="field-lbl">Organització</label>
+  <input type="text" id="inp-org" placeholder="Ej. Hospital Universitari / CAP / Residència">
+  <button class="btn-primary" onclick="startJourney()">Iniciar l'assessment →</button>
+</div>
+
+<!-- PANTALLA 1: BLOC 1 -->
+<div id="s1" class="screen">
+  <div class="hero-tag">Bloc 1 de 5 · Fonaments</div>
+  <h1>Lideratge</h1>
+  <div class="chapter">
+    <p>Les organitzacions de salut i social operen en entorns d'alta complexitat, incertesa constant i càrrega emocional intensa. En aquest context, el lideratge no és un luxe ni un complement: és una competència essencial que determina la qualitat assistencial, el benestar dels equips i l'impacte en les persones ateses.</p>
+    <p>El model LidVa-Shaped parteix d'una premissa clara: liderar des dels valors no és liderar millor, és liderar de manera diferent i sostenible. Un lideratge que comença per dins — pels propis principis, la pròpia integritat i la pròpia consciència — i que es desplega progressivament cap als equips, les organitzacions i la societat.</p>
+    <div class="quote">"No es pot assumir una responsabilitat directiva sense conèixer els elements essencials que impacten en el funcionament de les organitzacions." — Marc conceptual, Càtedra Lideratge en Valors</div>
+    <p>La primera dimensió és la més personal i exigent: Qui soc com a professional? Quins valors guien les meves decisions quotidianes? Com gestiono els dilemes ètics que apareixen cada dia?</p>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-label" id="prog1-lbl">0 de 2 competències valorades</div>
+    <div class="prog-bg"><div class="prog-fill" id="prog1" style="width:0%"></div></div>
+  </div>
+  <div class="section-title">Dimensió 1 · Jo</div>
+  <div id="dim1-comps"></div>
+  <div class="nav-row">
+    <button class="btn-sec" onclick="gotoScreen(0)">← Enrere</button>
+    <button class="btn-primary" id="btn-d1" onclick="gotoScreen(2)" disabled>Continuar →</button>
+  </div>
+</div>
+
+<!-- PANTALLA 2: BLOC 2 -->
+<div id="s2" class="screen">
+  <div class="hero-tag">Bloc 2 de 5 · Persones</div>
+  <h1>La distància entre el rol i la confiança</h1>
+  <div class="chapter">
+    <p>La confiança es construeix cada dia, en la manera com es comunica, com s'escolta, com es reconeix i com es respon quan les coses van malament.</p>
+    <p>Les persones que lideren equips clínics i socials s'enfronten a una paradoxa constant: han de mantenir estàndards d'exigència elevats alhora que sostenen el benestar emocional de les seves persones. Aquesta tensió no es resol amb tècnica — es resol amb valors.</p>
+    <div class="quote">"L'empatia cognitiva és la capacitat d'entendre la perspectiva de l'altra persona. L'empatia emocional, la de sentir el que sent. La preocupació empàtica, la de voler fer alguna cosa al respecte." — D. Goleman</div>
+    <p>Construir entorns psicològicament segurs no és una opció humanista: és un factor directe de seguretat del pacient. Quan les persones no poden dir "no sé" o "m'he equivocat", l'error es silencia fins que es fa irreversible.</p>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-label" id="prog2-lbl">0 de 5 competències valorades</div>
+    <div class="prog-bg"><div class="prog-fill" id="prog2" style="width:0%"></div></div>
+  </div>
+  <div class="section-title">Dimensió 2 · Jo → Equip</div>
+  <div id="dim2-comps"></div>
+  <div class="nav-row">
+    <button class="btn-sec" onclick="gotoScreen(1)">← Enrere</button>
+    <button class="btn-primary" id="btn-d2" onclick="gotoScreen(3)" disabled>Continuar →</button>
+  </div>
+</div>
+
+<!-- PANTALLA 3: BLOC 3 -->
+<div id="s3" class="screen">
+  <div class="hero-tag">Bloc 3 de 5 · Equips</div>
+  <h1>De la suma d'individus a l'equip que aprèn</h1>
+  <div class="chapter">
+    <p>Un equip d'alt rendiment en salut no és un grup de professionals brillants: és un sistema de persones que s'entenen, es complementen i aprenen juntes. Construir-lo requereix molt més que gestionar tasques i rols: requereix activar el talent de cadascú, gestionar les tensions com a oportunitats i crear una cultura de corresponsabilitat real.</p>
+    <p>La qualitat assistencial és un resultat d'equip, no d'individus excepcionals. La variabilitat clínica, els errors d'omissió, la fatiga de decisió — tots tenen una arrel sistèmica que es gestiona o s'empitjora des del lideratge.</p>
+    <div class="quote">"Els líders no creen seguidors, creen més líders." — Tom Peters</div>
+    <p>La clau és la delegació amb confiança: donar autonomia real, gradual i acompanyada. I el feedback constructiu, que no és una avaluació puntual sinó una pràctica contínua d'acompanyament al creixement.</p>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-label" id="prog3-lbl">0 de 3 competències valorades</div>
+    <div class="prog-bg"><div class="prog-fill" id="prog3" style="width:0%"></div></div>
+  </div>
+  <div class="section-title">Dimensió 3 · Equip → Organització</div>
+  <div id="dim3-comps"></div>
+  <div class="nav-row">
+    <button class="btn-sec" onclick="gotoScreen(2)">← Enrere</button>
+    <button class="btn-primary" id="btn-d3" onclick="gotoScreen(4)" disabled>Continuar →</button>
+  </div>
+</div>
+
+<!-- PANTALLA 4: BLOC 4 -->
+<div id="s4" class="screen">
+  <div class="hero-tag">Bloc 4 de 5 · Organització</div>
+  <h1>El lideratge que transforma sistemes</h1>
+  <div class="chapter">
+    <p>Liderar un equip, servei o una organització de salut i social avui significa navegar en un entorn complexe: canvis normatius, transformacions digitals, pressions de sostenibilitat, demandes creixents amb recursos limitats. En aquest context, el lideratge no pot ser reactiu — ha de ser arquitecte del canvi.</p>
+    <p>La innovació en salut no neix dels laboratoris: neix dels equips que qüestionen el statu quo, que es pregunten per què les coses es fan com es fan i que creen espais per provar-ho diferent. El líder és el primer seguidor de la innovació dels seus equips.</p>
+    <div class="quote">"La intel·ligència és poder entendre i acceptar l'entorn." — W. Faulkner</div>
+    <p>La veu del pacient no és una dada de satisfacció: és el nord. Les organitzacions que la situen al centre de les decisions assistencials milloren els seus resultats clínics i construeixen la confiança institucional que cap campanya de comunicació pot comprar.</p>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-label" id="prog4-lbl">0 de 3 competències valorades</div>
+    <div class="prog-bg"><div class="prog-fill" id="prog4" style="width:0%"></div></div>
+  </div>
+  <div class="section-title">Dimensió 4 · Organització → Entorn</div>
+  <div id="dim4-comps"></div>
+  <div class="nav-row">
+    <button class="btn-sec" onclick="gotoScreen(3)">← Enrere</button>
+    <button class="btn-primary" id="btn-d4" onclick="gotoScreen(5)" disabled>Continuar →</button>
+  </div>
+</div>
+
+<!-- PANTALLA 5: BLOC 5 -->
+<div id="s5" class="screen">
+  <div class="hero-tag">Bloc 5 de 5 · Entorn i propòsit</div>
+  <h1>Liderar per a la salut de les persones i la comunitat</h1>
+  <div class="chapter">
+    <p>El lideratge en salut té un propòsit social que cap altre sector té de manera tan directa i immediata: contribuir a la salut, el benestar i la dignitat de les persones. Cada decisió directiva té un impacte en els pacients, les famílies i les comunitats.</p>
+    <p>Liderar des dels valors en aquest context significa ser conscient d'aquest propòsit en cada acció quotidiana: en la gestió dels recursos, en les decisions estratègiques, en la comunicació amb l'equip, en la relació amb la comunitat.</p>
+    <div class="quote">"La clau del lideratge en valors és la coherència entre el que penses, el que dius i el que fas. La confiança es guanya quan allò que s'exigeix i allò que s'ofereix estan alineats." — Càtedra Lideratge en Valors, UManresa</div>
+    <p>La sostenibilitat del sistema de salut depèn de directius i directives que gestionen els recursos amb responsabilitat, que cuiden el benestar dels seus professionals com a condició per a la qualitat assistencial i que rendeixen comptes amb transparència davant la societat.</p>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-label" id="prog5-lbl">0 de 3 competències valorades</div>
+    <div class="prog-bg"><div class="prog-fill" id="prog5" style="width:0%"></div></div>
+  </div>
+  <div class="section-title">Dimensió 5 · Entorn</div>
+  <div id="dim5-comps"></div>
+  <div class="nav-row">
+    <button class="btn-sec" onclick="gotoScreen(4)">← Enrere</button>
+    <button class="btn-primary" id="btn-d5" onclick="generateResults()" disabled>Veure el meu informe →</button>
+  </div>
+</div>
+
+<!-- PANTALLA 6: RESULTATS -->
+<div id="s6" class="screen">
+  <div class="results-header">
+    <div class="hero-tag">Informe LidVa-Shaped</div>
+    <h1 id="res-title">El teu perfil de lideratge</h1>
+    <p class="sub" id="res-sub"></p>
+  </div>
+  <div class="radar-wrap">
+    <canvas id="radarChart" role="img" aria-label="Radar de competències LidVa-Shaped amb puntuació de l'1 al 5"></canvas>
+  </div>
+  <div class="score-grid" id="score-grid"></div>
+  <div class="ai-box">
+    <div class="ai-box-title">Anàlisi personalitzada del teu perfil</div>
+    <div id="ai-out" class="ai-loading dot-anim">Generant el teu informe</div>
+  </div>
+  <div style="margin-top:2rem;display:flex;gap:10px">
+    <button class="btn-primary" onclick="downloadPDF()" style="margin-top:0">⬇ Descarregar PDF</button>
+    <button class="btn-sec" onclick="resetAll()" style="margin-top:0">← Tornar a l'inici</button>
+  </div>
+</div>
+</div>
+
+<script>
+const COMPS = [
+  {dim:1,activador:"Ètica i integritat",comp:"Coherència personal i autoritat moral",levels:["Actuo de manera coherent entre els meus valors personals i la meva conducta professional en situacions quotidianes; conec i aplico el codi deontològic del meu àmbit.","Mantinc la coherència ètica en situacions de pressió moderada; reconec obertament els meus errors i actuo amb honestedat davant l'equip, generant confiança immediata.","Dissenyo pràctiques i processos que incorporen l'ètica com a criteri de decisió sistemàtic; creo espais de reflexió sobre valors en el meu equip o servei.","Lidero la construcció d'una cultura ètica en la meva organització, integrant l'ètica en els protocols, les decisions estratègiques i l'avaluació del rendiment directiu.","Soc referent d'integritat i autoritat moral en el sistema de salut; contribueixo a la definició d'estàndards ètics per a la pràctica directiva en el sector."]},
+  {dim:1,activador:"Ètica i integritat",comp:"Gestió de dilemes ètics i transparència",levels:["Identifico situacions que plantegen dilemes ètics en el meu àmbit de responsabilitat i els elevo als espais adequats de decisió sense evitar-los ni minimitzar-los.","Analitzo i gestiono dilemes ètics concrets —conflictes d'interessos, decisions en incertesa, pressions institucionals— aplicant principis bioètics amb criteri propi.","Estableixo mecanismes de suport per a la presa de decisions ètiques: comitès ad hoc, protocols de consulta, cultura de consulta oberta; actuo amb transparència proactiva.","Impulso polítiques de transparència i bon govern a la meva organització; lidero la gestió institucional dels conflictes d'interessos.","Contribueixo activament als debats i estàndards del sector sobre transparència, bon govern i gestió de dilemes ètics en salut."]},
+  {dim:2,activador:"Compromís i entusiasme",comp:"Comunicació del propòsit i connexió amb el sentit",levels:["Comunico el propòsit del treball de manera clara i accessible; vinculo les tasques quotidianes amb la missió de l'organització.","Adapto la comunicació del propòsit a les diferents persones i moments de l'equip; utilitzo narratives i exemples concrets per fer el sentit del treball tangible i inspirador.","Dissenyo moments i rituals organitzatius —reunions d'equip, espais de reflexió, celebracions— orientats a reconnectar l'equip amb el propòsit i els valors compartits.","Integro el propòsit en la cultura i la comunicació interna de la meva organització; lidero iniciatives de construcció de sentit col·lectiu en moments de canvi o crisi.","Soc referent en el sector sobre com construir organitzacions de salut i social amb propòsit; publico, participo en fòrums i acompanyo altres directius."]},
+  {dim:2,activador:"Humanitat i respecte",comp:"Escolta activa i reconeixement individual",levels:["Escolto activament els membres del meu equip en les interaccions quotidianes; mostro interès genuí per les seves necessitats i preocupacions.","Adapto la meva relació a les necessitats específiques de cada persona; reconec les contribucions individuals de manera oportuna i específica.","Dissenyo processos i espais —entrevistes individuals periòdiques, mecanismes de feedback ascendent— que garanteixin que totes les veus del meu equip siguin escoltades.","Integro la cultura de l'escolta i el reconeixement en els sistemes d'avaluació i els processos de gestió de persones.","Contribueixo a dissenyar estàndards de gestió humanista en organitzacions de salut i social."]},
+  {dim:2,activador:"Humanitat i respecte",comp:"Construcció d'entorns psicològicament segurs",levels:["Creo un clima d'equip on les persones poden expressar dubtes, demanar ajuda o reconèixer errors sense por a judici ni represàlies.","Identifico i abordo les dinàmiques que inhibeixen la seguretat psicològica: jerarquies rígides, culpabilització pública, silenci davant els errors.","Dissenyo normes i pràctiques d'equip explícites que construeixin seguretat psicològica: protocols de gestió de l'error, reunions de debriefing sense culpa.","Lidero la implantació de la seguretat psicològica demostrant el seu impacte en la seguretat del pacient i la qualitat assistencial.","Contribueixo a la construcció de marcs i evidències sobre seguretat psicològica en equips; formo a directius i participo en xarxes sectorials."]},
+  {dim:2,activador:"Proximitat i confiança",comp:"Accessibilitat i fiabilitat",levels:["Estic disponible per al meu equip de manera habitual; compleixo sistemàticament els compromisos adquirits.","Creo mecanismes i rutines d'accessibilitat —espais oberts, canals directes de comunicació, visites als espais de treball— que fan la meva proximitat real.","Dissenyo estructures i pràctiques de lideratge que garanteixin la proximitat i l'accessibilitat a tots els nivells del meu servei; mesuro la percepció de proximitat.","Impulso una cultura directiva de proximitat i accessibilitat a la meva organització, integrant-la en el model de lideratge i els sistemes d'avaluació.","Incorporo la proximitat i la fiabilitat com a estàndards de la meva pràctica directiva."]},
+  {dim:2,activador:"Proximitat i confiança",comp:"Comunicació i vulnerabilitat",levels:["Comunico de manera honesta i directa amb el meu equip, fins i tot quan les notícies no són bones; evito l'ambigüitat i la comunicació defensiva en situacions difícils.","Mostro vulnerabilitat apropiada —reconec limitacions, incerteses i errors propis— de manera que enforteix la relació amb l'equip.","Dissenyo pràctiques i espais de comunicació: reunions, converses difícils estructurades, mecanismes per compartir incerteses i reptes junts.","Lidero una cultura de comunicació no defensiva a la meva organització, integrant-la en el model de lideratge i els processos de gestió i canvi.","Afavoreixo la consolidació d'un lideratge comunicatiu i relacional en el conjunt de l'estructura organitzativa."]},
+  {dim:3,activador:"Competència i expertesa",comp:"Identificació i activació del talent",levels:["Identifico les fortaleses i àrees de creixement dels professionals del meu equip i els connecto amb recursos i oportunitats de desenvolupament.","Dissenyo itineraris de desenvolupament individualitzats per als professionals, combinant formació, experiència pràctica i acompanyament, amb seguiment del progrés.","Genero espais de reflexió, d'intercanvi, de millora i aprenentatge a partir de les experiències pròpies del dia a dia a l'organització.","Construeixo sistemes de gestió del talent al meu servei que integren avaluació de competències, planificació del creixement i cultura d'aprenentatge continu.","Lidero l'estratègia de talent, convertint el desenvolupament professional en un actiu estratègic amb impacte en la qualitat assistencial i la fidelització."]},
+  {dim:3,activador:"Treball en equip i col·laboració",comp:"Construcció d'equips interdisciplinaris efectius",levels:["Col·laboro activament i constructivament amb tots els membres del meu equip, independentment de la seva disciplina o perfil professional.","Facilito la integració i la col·laboració entre professionals de perfils diversos, reconeixent el valor de la diversitat de perspectives.","Gestiono les tensions interdisciplinàries amb habilitat i construeixo complementarietat entre els membres.","Dissenyo l'estructura, els rols i els processos de treball del meu equip per maximitzar la col·laboració interdisciplinària orientada als resultats.","Lidero la transformació del model de treball de la meva organització cap a equips interdisciplinaris d'alt rendiment."]},
+  {dim:3,activador:"Qualitat i millora contínua",comp:"Cultura d'avaluació i aprenentatge dels errors",levels:["Estableixo estàndards de qualitat clars per al meu equip i mesuro els resultats amb indicadors rellevants.","Promoc una actitud d'exigència cap a mi mateix i cap als altres sense culpabilització.","Creo espais i processos per analitzar els errors de manera sistemàtica i sense cercar culpables; converteixo cada error en aprenentatge col·lectiu.","Dissenyo sistemes de gestió de la qualitat i de l'error al meu servei que integren detecció precoç, anàlisi sistèmica i cicles de millora contínua.","Lidero la implantació d'una cultura de qualitat i aprenentatge dels errors a la meva organització, demostrant el seu impacte en la seguretat del pacient."]},
+  {dim:4,activador:"Innovació i canvi",comp:"Creació d'entorns per a la innovació",levels:["Mostro curiositat i interès per les novetats en el meu àmbit; comparteixo aprenentatges i idees noves amb el meu equip de manera regular.","Genero espais per a l'intercanvi de mirades, reflexions i idees sobre les coses que estan canviant a l'organització i al sector.","Impulso mecanismes per a la generació i la prova d'idees en el meu equip: reunions d'idees, projectes pilot, temps per a l'experimentació.","Dissenyo una cultura d'innovació al meu servei: mecanismes de captura d'idees, metodologies de prototipatge, sistemes de validació i escalatge de les millors iniciatives.","Lidero innovació; impulso aliances amb centres de recerca, universitats i altres institucions per co-crear solucions innovadores."]},
+  {dim:4,activador:"Orientació i servei a les persones",comp:"Incorporació de la veu del pacient i la comunitat",levels:["Conec i utilitzo els mecanismes existents de recollida de la veu del pacient per ajustar les pràctiques del meu equip.","Incorporo activament la perspectiva del pacient en les decisions de gestió del meu servei.","Promoc que els professionals del meu equip desenvolupin la capacitat d'escoltar i integrar la veu del pacient.","Dissenyo espais de participació del pacient i la comunitat en la millora: co-disseny de processos, avaluació de l'experiència com a indicador de gestió.","Lidero la transformació del model d'atenció de la meva organització cap a un model veritablement centrat en la persona."]},
+  {dim:4,activador:"Eficiència i sostenibilitat",comp:"Disseny i millora de models d'atenció humanitzats",levels:["Incorporo criteris d'humanització en la gestió quotidiana del meu servei.","Afavoreixo un model de comunicació empàtica i potencio el tracte humà cap als pacients i les seves famílies.","Identifico les bretxes entre el model d'atenció desitjat —centrat en la persona— i la pràctica real, i dissenyo intervencions concretes per reduir-les.","Lidero processos de redisseny del model d'atenció posant la persona atesa al centre: redisseny de fluxos assistencials, millora de l'experiència del pacient.","Impulso la transformació del model d'atenció cap a un model integral, centrat en la persona, demostrant el seu impacte en els resultats de salut."]},
+  {dim:5,activador:"Eficiència i sostenibilitat",comp:"Gestió responsable dels recursos i sostenibilitat professional",levels:["Gestiono els recursos del meu àmbit —humans, materials, tecnològics, econòmics— amb rigor, eficiència i criteri de valor per als pacients i l'organització.","Identifico i elimino ineficiències en el meu servei; soc conscient del risc de burnout i actuo per prevenir-lo en el meu àmbit d'influència.","Dissenyo solucions de gestió de recursos cost-efectives i implemento mesures de benestar dels professionals: gestió de les càrregues, conciliació, suport emocional.","Lidero processos d'optimització dels recursos i construeixo un model de gestió de persones que integra eficiència i benestar professional com a objectius complementaris.","Contribueixo a la definició de l'estratègia de sostenibilitat econòmica i de benestar professional de la meva organització."]},
+  {dim:5,activador:"Compromís amb la salut i benestar",comp:"Equitat, inclusió, transparència i propòsit social",levels:["Incorporo criteris d'equitat i accessibilitat en la gestió del meu servei; exerceixo el meu rol directiu amb consciència del meu propòsit social.","Soc conscient de les desigualtats en salut que afecten les persones que atenc i les considero en les meves decisions; comunico amb transparència els resultats del meu servei.","Identifico les barreres d'accés que afecten les persones ateses i dissenyo mesures concretes; comunico amb transparència els resultats, les decisions i els reptes del meu servei.","Dissenyo la cartera de serveis incorporant la perspectiva d'equitat; gestiono la comunicació externa amb honestedat, transparència i rendició de comptes.","Impulso l'estratègia d'equitat de la meva organització; integro la responsabilitat social en l'estratègia i connecto la missió del meu servei amb el propòsit social."]}
+];
+
+const answers = {};
+const LEVEL_NAMES = ["","","","",""];
+const DIM_TOTAL = {1:2,2:5,3:3,4:3,5:2};
+const DIM_BTN = {1:'btn-d1',2:'btn-d2',3:'btn-d3',4:'btn-d4',5:'btn-d5'};
+const DIM_PROG = {1:'prog1',2:'prog2',3:'prog3',4:'prog4',5:'prog5'};
+const DIM_PROG_LBL = {1:'prog1-lbl',2:'prog2-lbl',3:'prog3-lbl',4:'prog4-lbl',5:'prog5-lbl'};
+
+function key(c){return c.activador+'||'+c.comp;}
+
+function renderComps(dim) {
+  const id = 'dim'+dim+'-comps';
+  const container = document.getElementById(id);
+  if(!container) return;
+  container.innerHTML='';
+  const dc = COMPS.filter(c=>c.dim===dim);
+  dc.forEach((comp,idx)=>{
+    const k=key(comp);
+    const sel=answers[k];
+    const div=document.createElement('div');
+    div.className='comp-block'+(sel?' done':'');
+    div.id='cb-'+dim+'-'+idx;
+    div.innerHTML=`<div class="comp-act">${comp.activador}</div><h3>${comp.comp}</h3><div class="levels">${comp.levels.map((l,li)=>`<div class="level-opt${answers[k]===(li+1)?' selected':''}" onclick="pick('${k.replace(/'/g,"\\'")}',${dim},${idx},${li+1})"><span class="ln">${LEVEL_NAMES[li]}</span><span class="lt">${l}</span></div>`).join('')}</div>`;
+    container.appendChild(div);
+  });
+  updateProg(dim);
+}
+
+function pick(k,dim,idx,level){
+  answers[k]=level;
+  const dc=COMPS.filter(c=>c.dim===dim);
+  const block=document.getElementById('cb-'+dim+'-'+idx);
+  if(block){
+    block.classList.add('done');
+    block.querySelectorAll('.level-opt').forEach((el,li)=>el.classList.toggle('selected',li+1===level));
+  }
+  updateProg(dim);
+}
+
+function updateProg(dim){
+  const dc=COMPS.filter(c=>c.dim===dim);
+  const done=dc.filter(c=>answers[key(c)]).length;
+  const total=dc.length;
+  const pct=Math.round(done/total*100);
+  const pb=document.getElementById(DIM_PROG[dim]);
+  const lbl=document.getElementById(DIM_PROG_LBL[dim]);
+  if(pb) pb.style.width=pct+'%';
+  if(lbl) lbl.textContent=done+' de '+total+' competències valorades';
+  const btn=document.getElementById(DIM_BTN[dim]);
+  if(btn) btn.disabled=(done<total);
+}
+
+function gotoScreen(n){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s'+n).classList.add('active');
+  if(n>=1&&n<=5) renderComps(n);
+  window.scrollTo(0,0);
+}
+
+function startJourney(){
+  const nom=document.getElementById('inp-nom').value.trim();
+  if(!nom){alert('Si us plau, escriu el teu nom per continuar.');return;}
+  gotoScreen(1);
+}
+
+function resetAll(){
+  Object.keys(answers).forEach(k=>delete answers[k]);
+  ['inp-nom','inp-rol','inp-org'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  gotoScreen(0);
+}
+
+function avg(arr){return arr.length?Math.round(arr.reduce((a,b)=>a+b,0)/arr.length*10)/10:0;}
+
+function generateResults(){
+  gotoScreen(6);
+  const nom=document.getElementById('inp-nom').value.trim()||'Participant';
+  const rol=document.getElementById('inp-rol').value.trim()||'directiu/iva de salut';
+  const org=document.getElementById('inp-org').value.trim()||'organització de salut';
+  document.getElementById('res-title').textContent='Perfil LidVa-Shaped de '+nom;
+  document.getElementById('res-sub').textContent=rol+' · '+org;
+
+  const dimNames=['Jo','Jo → Equip','Equip → Org.','Org. → Entorn','Entorn'];
+  const dimColors=['#1D9E75','#378ADD','#BA7517','#D4537E','#639922'];
+  const dimScores=[1,2,3,4,5].map(d=>avg(COMPS.filter(c=>c.dim===d).map(c=>answers[key(c)]||1)));
+
+  document.getElementById('score-grid').innerHTML=dimNames.map((n,i)=>`
+    <div class="score-card">
+      <div class="sc-label">${n}</div>
+      <div class="sc-val" style="color:${dimColors[i]}">${dimScores[i].toFixed(1)}</div>
+      <div class="sc-bar-bg"><div class="sc-bar" style="width:${(dimScores[i]/5*100).toFixed(0)}%;background:${dimColors[i]}"></div></div>
+    </div>`).join('');
+
+  const acts=['Ètica i integritat','Compromís i entusiasme','Humanitat i respecte','Proximitat i confiança','Competència i expertesa','Treball en equip','Qualitat i millora','Innovació i canvi','Orientació persones','Eficiència i sost.','Compromís salut'];
+  const radarData=acts.map(a=>avg(COMPS.filter(c=>c.activador.startsWith(a.split(' ')[0])).map(c=>answers[key(c)]||1)));
+
+  if(window._radar) window._radar.destroy();
+  window._radar=new Chart(document.getElementById('radarChart'),{
+    type:'radar',
+    data:{labels:acts,datasets:[{label:'El teu perfil',data:radarData,borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.12)',pointBackgroundColor:'#1D9E75',pointRadius:4,borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:0,max:5,ticks:{stepSize:1,font:{size:9}},pointLabels:{font:{size:10}}}},plugins:{legend:{display:false}}}
+  });
+
+  callAI(nom,rol,org,dimNames,dimScores);
+}
+
+async function callAI(nom,rol,org,dimNames,dimScores){
+  const outEl=document.getElementById('ai-out');
+  const allVals=COMPS.map(c=>({comp:c.comp,act:c.activador,v:answers[key(c)]||1}));
+  const sorted=[...allVals].sort((a,b)=>b.v-a.v);
+  const top3=sorted.slice(0,3).map(x=>x.act+': '+x.comp+' ('+x.v+'/5)').join('; ');
+  const bot3=sorted.slice(-3).map(x=>x.act+': '+x.comp+' ('+x.v+'/5)').join('; ');
+  const dimSum=dimNames.map((n,i)=>n+': '+dimScores[i].toFixed(1)).join(', ');
+  const overall=avg(dimScores);
+
+  const prompt=`Ets un expert en lideratge en valors en organitzacions de salut i social, format en el model LidVa-Shaped de la Càtedra de Lideratge en Valors (UManresa / UVic-UCC).
+
+Una persona acaba de completar l'autodiagnòstic LidVa-Shaped:
+- Nom: ${nom}
+- Rol: ${rol}
+- Organització: ${org}
+- Puntuació global (mitjana): ${overall.toFixed(1)}/5
+- Per dimensions: ${dimSum}
+- Competències amb puntuació més alta: ${top3}
+- Competències amb puntuació més baixa: ${bot3}
+
+Escriu un informe personalitzat en català que inclogui:
+1. Una frase d'obertura acollidora i directa que nomeni la persona i el seu rol.
+2. Una síntesi del seu perfil de lideratge actual (2-3 frases) que identifiqui el seu estil predominant basant-te en les competències amb puntuació alta.
+3. Tres fortaleses específiques ben argumentades, connectades al context de salut i social.
+4. Tres àrees de creixement prioritàries, formulades com a oportunitats concretes i sense judici.
+5. Dues o tres accions pràctiques concretes per als propers 90 dies.
+6. Una frase final inspiradora que connecti el seu perfil amb el propòsit del lideratge en salut.
+
+Escriu de manera propera, professional i directa. Usa el model LidVa com a referència però sense tecnicismes excessius. No uses títols de secció numerats. Longitud total: entre 380 i 480 paraules.`;
+
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:900,messages:[{role:'user',content:prompt}]})
+    });
+    const d=await resp.json();
+    const txt=d.content&&d.content[0]&&d.content[0].text?d.content[0].text:'No s\'ha pogut generar l\'informe. Torna-ho a intentar.';
+    outEl.className='ai-content';
+    outEl.textContent=txt;
+  }catch(e){
+    outEl.className='ai-content';
+    outEl.textContent='Error en la generació de l\'informe. Comprova la connexió i torna-ho a intentar.';
+  }
+function downloadPDF(){
+  const nom = document.getElementById('inp-nom').value.trim()||'Participant';
+  const rol = document.getElementById('inp-rol').value.trim()||'';
+  const org = document.getElementById('inp-org').value.trim()||'';
+  const aiText = document.getElementById('ai-out').textContent||'';
+
+  const dimNames=['Jo','Jo → Equip','Equip → Org.','Org. → Entorn','Entorn'];
+  const dimColors=['#1D9E75','#378ADD','#BA7517','#D4537E','#639922'];
+  const dimScores=[1,2,3,4,5].map(d=>avg(COMPS.filter(c=>c.dim===d).map(c=>answers[key(c)]||1)));
+
+  const scoreRows = dimNames.map((n,i)=>`
+    <tr>
+      <td style="padding:6px 12px;font-size:13px;color:#444">${n}</td>
+      <td style="padding:6px 12px;font-size:14px;font-weight:600;color:${dimColors[i]}">${dimScores[i].toFixed(1)}/5</td>
+      <td style="padding:6px 12px;width:160px">
+        <div style="height:6px;background:#eee;border-radius:3px">
+          <div style="height:6px;border-radius:3px;background:${dimColors[i]};width:${(dimScores[i]/5*100).toFixed(0)}%"></div>
+        </div>
+      </td>
+    </tr>`).join('');
+
+  const pdfHTML = `<!DOCTYPE html><html lang="ca"><head><meta charset="UTF-8">
+  <title>LidVa-Shaped · ${nom}</title>
+  <style>
+    body{font-family:-apple-system,'Segoe UI',sans-serif;color:#1a1a1a;margin:0;padding:40px;max-width:700px;margin:0 auto}
+    .header{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:2px solid #1D9E75;margin-bottom:24px}
+    .badge{width:40px;height:40px;background:#1D9E75;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700}
+    .title{font-size:18px;font-weight:700;color:#1a1a1a}
+    .sub{font-size:12px;color:#777;margin-top:2px}
+    .colorbar{display:flex;height:3px;margin-bottom:28px}
+    .cb1{flex:1;background:#1D9E75}.cb2{flex:1;background:#378ADD}.cb3{flex:1;background:#BA7517}.cb4{flex:1;background:#D4537E}
+    h2{font-size:15px;font-weight:700;color:#1a1a1a;margin:24px 0 10px;border-left:3px solid #1D9E75;padding-left:10px}
+    .person{background:#f5f5f3;border-radius:8px;padding:14px 18px;margin-bottom:20px;font-size:14px}
+    .person strong{color:#1D9E75}
+    table{width:100%;border-collapse:collapse;margin-bottom:20px}
+    .ai-text{font-size:13.5px;color:#333;line-height:1.8;white-space:pre-wrap;background:#f9f9f7;border-radius:8px;padding:16px 20px;border-left:3px solid #1D9E75}
+    .footer{margin-top:32px;padding-top:16px;border-top:1px solid #ddd;font-size:11px;color:#aaa;text-align:center}
+  </style></head><body>
+  <div class="header">
+    <div class="badge">LV</div>
+    <div><div class="title">LidVa-Shaped · Informe d'Autodiagnòstic</div>
+    <div class="sub">Càtedra Lideratge en Valors · UManresa · UVic-UCC</div></div>
+  </div>
+  <div class="colorbar"><div class="cb1"></div><div class="cb2"></div><div class="cb3"></div><div class="cb4"></div></div>
+  <div class="person"><strong>${nom}</strong> · ${rol}${org?' · '+org:''}</div>
+  <h2>Puntuació per dimensions</h2>
+  <table>${scoreRows}</table>
+  <h2>Anàlisi personalitzada</h2>
+  <div class="ai-text">${aiText}</div>
+  <div class="footer">Generat amb LidVa-Shaped · Càtedra Lideratge en Valors · UManresa · UVic-UCC</div>
+  </body></html>`;
+
+  const blob = new Blob([pdfHTML], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const w = window.open(url,'_blank');
+  if(w){
+    w.onload = function(){
+      setTimeout(()=>{w.print(); URL.revokeObjectURL(url);}, 500);
+    };
+  }
+}
+
+</body>
+</html>
